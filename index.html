@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>内容快道 — 新媒体智能流水线</title>
+    <style>
+        :root {
+            --primary: #1e3a5f;
+            --primary-light: #2c5282;
+            --accent: #f4d03f;
+            --accent-dark: #d4ac0d;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* 顶部导航 */
+        .top-nav {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .nav-container {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .logo {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo-icon {
+            width: 32px; height: 32px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: 800;
+        }
+        .step-bar {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            opacity: 0.6;
+        }
+        .step-item.active {
+            background: var(--accent);
+            color: var(--primary);
+            font-weight: 600;
+            opacity: 1;
+        }
+        .step-item.completed {
+            opacity: 1;
+            color: var(--accent);
+        }
+        .step-num {
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .step-item.active .step-num,
+        .step-item.completed .step-num {
+            background: var(--primary);
+            color: var(--accent);
+        }
+
+        /* 工具栏 */
+        .toolbar {
+            max-width: 900px;
+            margin: 16px auto;
+            padding: 0 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover { background: var(--primary-light); }
+        .btn-accent {
+            background: var(--accent);
+            color: var(--primary);
+        }
+        .btn-accent:hover { background: var(--accent-dark); color: white; }
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-danger {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+        .btn-danger:hover { background: #fecaca; }
+
+        /* 主内容区 */
+        .main-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+        .step-panel {
+            display: none;
+        }
+        .step-panel.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 卡片 */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-title .icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+        .card-desc {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        /* 表单 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .form-label .optional {
+            font-weight: 400;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30,58,95,0.08);
+        }
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+            line-height: 1.8;
+        }
+        .radio-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .radio-item {
+            padding: 10px 18px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .radio-item:hover { border-color: var(--primary-light); }
+        .radio-item.selected {
+            border-color: var(--primary);
+            background: rgba(30,58,95,0.04);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* 选题卡片 */
+        .topic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .topic-card {
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .topic-card:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+        .topic-card.selected {
+            border-color: var(--primary);
+            background: rgba(30,58,95,0.02);
+        }
+        .topic-card.selected::after {
+            content: "✓";
+            position: absolute;
+            top: 10px; right: 10px;
+            width: 24px; height: 24px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .topic-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .topic-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+        .topic-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .tag {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .tag-platform {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .tag-suggest {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* 标题列表 */
+        .title-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .title-item {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .title-item:hover { border-color: var(--primary-light); }
+        .title-item.selected {
+            border-color: var(--primary);
+            background: rgba(30,58,95,0.02);
+        }
+        .title-text {
+            font-size: 16px;
+            font-weight: 600;
+            flex: 1;
+        }
+        .title-skill {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            background: #fef3c7;
+            color: #92400e;
+            white-space: nowrap;
+        }
+
+        /* 文案区域 */
+        .copy-container {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 16px;
+            border: 1px solid var(--border);
+        }
+        .copy-segment {
+            margin-bottom: 16px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+        }
+        .copy-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .copy-text {
+            font-size: 15px;
+            line-height: 1.8;
+        }
+        .tone-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* 诊断报告 */
+        .diagnosis-section {
+            margin-bottom: 24px;
+        }
+        .diagnosis-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .diagnosis-score {
+            display: flex;
+            gap: 4px;
+        }
+        .score-dot {
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: white;
+            font-weight: 700;
+        }
+        .score-dot.pass { background: var(--success); }
+        .score-dot.warn { background: var(--warning); }
+        .score-dot.fail { background: var(--danger); }
+        .check-item {
+            padding: 12px 16px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+        .check-icon {
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .check-icon.pass { background: #dcfce7; color: var(--success); }
+        .check-icon.warn { background: #fef3c7; color: var(--warning); }
+        .check-icon.fail { background: #fee2e2; color: var(--danger); }
+        .check-content {
+            flex: 1;
+        }
+        .check-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .check-suggest {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* 封面方案 */
+        .cover-plan {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .plan-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border);
+        }
+        .plan-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .plan-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .color-set {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .color-dot {
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+
+        /* 历史面板 */
+        .history-panel {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 320px;
+            height: 100vh;
+            background: var(--card-bg);
+            box-shadow: -2px 0 10px rgba(0,0,0,0.08);
+            z-index: 200;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+        .history-panel.open {
+            transform: translateX(0);
+        }
+        .history-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .history-title {
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .history-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        .history-body {
+            padding: 16px;
+        }
+        .history-item {
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .history-item:hover {
+            border-color: var(--primary);
+        }
+        .history-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .history-topic {
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .history-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+            display: none;
+        }
+        .history-overlay.open { display: block; }
+
+        /* 结果展示 */
+        .result-summary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .result-summary h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+        .result-meta {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .step-bar { display: none; }
+            .topic-grid { grid-template-columns: 1fr; }
+            .cover-plan { grid-template-columns: 1fr; }
+            .history-panel { width: 100%; }
+            .card { padding: 20px; }
+            .radio-group { justify-content: center; }
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .loading::after {
+            content: "";
+            width: 16px; height: 16px;
+            border: 2px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .hidden { display: none !important; }
+
+        /* 已选内容展示条 */
+        .selected-bar {
+            background: rgba(30,58,95,0.04);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border-left: 3px solid var(--accent);
+        }
+        .selected-bar strong {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <nav class="top-nav">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">快</div>
+                <span>内容快道</span>
+            </div>
+            <div class="step-bar">
+                <div class="step-item active" data-step="1" onclick="goToStep(1)">
+                    <span class="step-num">1</span>
+                    <span>选题</span>
+                </div>
+                <div class="step-item" data-step="2" onclick="goToStep(2)">
+                    <span class="step-num">2</span>
+                    <span>标题</span>
+                </div>
+                <div class="step-item" data-step="3" onclick="goToStep(3)">
+                    <span class="step-num">3</span>
+                    <span>文案</span>
+                </div>
+                <div class="step-item" data-step="4" onclick="goToStep(4)">
+                    <span class="step-num">4</span>
+                    <span>评估</span>
+                </div>
+                <div class="step-item" data-step="5" onclick="goToStep(5)">
+                    <span class="step-num">5</span>
+                    <span>封面</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 工具栏 -->
+    <div class="toolbar">
+        <button class="btn btn-outline" onclick="toggleHistory()">📋 创作历史</button>
+        <button class="btn btn-outline" onclick="exportResult()">📥 导出结果</button>
+        <button class="btn btn-danger" onclick="resetAll()">🔄 重新开始</button>
+    </div>
+
+    <!-- 历史面板 -->
+    <div class="history-overlay" onclick="toggleHistory()"></div>
+    <div class="history-panel" id="historyPanel">
+        <div class="history-header">
+            <span class="history-title">创作历史</span>
+            <button class="history-close" onclick="toggleHistory()">×</button>
+        </div>
+        <div class="history-body" id="historyBody">
+            <p style="color:var(--text-secondary);text-align:center;padding:40px 0;">暂无创作记录</p>
+        </div>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="main-container">
+        <!-- Step 1: 选题引擎 -->
+        <div class="step-panel active" id="step1">
+            <div class="card">
+                <div class="card-title">
+                    <div class="icon">💡</div>
+                    选题引擎
+                </div>
+                <p class="card-desc">输入你的领域和可选热点，AI 帮你发散 5 个具体选题</p>
+                <div class="form-group">
+                    <label class="form-label">领域关键词 <span class="optional">（如：职场成长、母婴育儿、数码测评）</span></label>
+                    <input type="text" class="form-input" id="topicKeyword" placeholder="输入你的内容领域...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">热点事件 <span class="optional">（可选）</span></label>
+                    <input type="text" class="form-input" id="topicHotspot" placeholder="输入当下热点事件，如：高考放榜...">
+                </div>
+                <button class="btn btn-primary" onclick="generateTopics()">
+                    <span id="topicBtnText">✨ 生成选题</span>
+                </button>
+                <div id="topicResults"></div>
+            </div>
+        </div>
+
+        <!-- Step 2: 标题工厂 -->
+        <div class="step-panel" id="step2">
+            <div class="card">
+                <div class="card-title">
+                    <div class="icon">✏️</div>
+                    标题工厂
+                </div>
+                <p class="card-desc">为你的选题生成 5 个不同风格的标题</p>
+                <div class="selected-bar" id="selectedTopicBar">
+                    <strong>已选选题：</strong><span id="selectedTopicText">-</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">标题风格</label>
+                    <div class="radio-group" id="titleStyleGroup">
+                        <div class="radio-item selected" data-value="干货型">📊 干货型</div>
+                        <div class="radio-item" data-value="情绪型">😤 情绪型</div>
+                        <div class="radio-item" data-value="悬念型">❓ 悬念型</div>
+                        <div class="radio-item" data-value="故事型">📖 故事型</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="generateTitles()">
+                    <span id="titleBtnText">✨ 生成标题</span>
+                </button>
+                <div id="titleResults"></div>
+            </div>
+        </div>
+
+        <!-- Step 3: 文案工坊 -->
+        <div class="step-panel" id="step3">
+            <div class="card">
+                <div class="card-title">
+                    <div class="icon">📝</div>
+                    文案工坊
+                </div>
+                <p class="card-desc">基于标题和平台，生成带结构标注的完整文案</p>
+                <div class="selected-bar">
+                    <strong>已选标题：</strong><span id="selectedTitleText">-</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label">发布平台</label>
+                        <select class="form-select" id="copyPlatform">
+                            <option value="小红书">📕 小红书</option>
+                            <option value="公众号">📰 公众号</option>
+                            <option value="抖音">🎵 抖音</option>
+                            <option value="知乎">💬 知乎</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label">文案长度</label>
+                        <select class="form-select" id="copyLength">
+                            <option value="短">短（200字内）</option>
+                            <option value="中" selected>中（500-800字）</option>
+                            <option value="长">长（1500字+）</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="generateCopy()">
+                    <span id="copyBtnText">✨ 生成文案</span>
+                </button>
+                <div id="copyResults"></div>
+            </div>
+        </div>
+
+        <!-- Step 4: AI评委 -->
+        <div class="step-panel" id="step4">
+            <div class="card">
+                <div class="card-title">
+                    <div class="icon">🧐</div>
+                    AI 评委诊断
+                </div>
+                <p class="card-desc">基于内容质量框架，逐项诊断并给出具体修改建议</p>
+                <div id="diagnosisResults"></div>
+            </div>
+        </div>
+
+        <!-- Step 5: 封面方案 -->
+        <div class="step-panel" id="step5">
+            <div class="card">
+                <div class="card-title">
+                    <div class="icon">🎨</div>
+                    封面方案
+                </div>
+                <p class="card-desc">AI 输出封面设计任务书，包含配色、排版、风格建议</p>
+                <div id="coverResults"></div>
+            </div>
+            <div class="card" style="text-align:center;padding:40px;">
+                <h3 style="margin-bottom:16px;">🎉 创作完成！</h3>
+                <p style="color:var(--text-secondary);margin-bottom:24px;">你的内容已经通过流水线完整产出，可以导出使用了</p>
+                <button class="btn btn-accent" onclick="exportResult()" style="font-size:16px;padding:12px 32px;">
+                    📥 导出完整结果
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 状态管理 ====================
+        let state = {
+            currentStep: 1,
+            keyword: '',
+            hotspot: '',
+            selectedTopic: null,
+            selectedTitle: null,
+            selectedStyle: '干货型',
+            platform: '小红书',
+            length: '中',
+            generatedCopy: '',
+            diagnosis: null,
+            coverPlan: null,
+            editedTitle: null,
+            editedCopyText: null
+        };
+
+        let history = JSON.parse(localStorage.getItem('contentFastLane_history') || '[]');
+
+        // ==================== 步骤导航 ====================
+        function goToStep(step) {
+            if (step > state.currentStep && !canProceedTo(step)) {
+                alert('请先完成当前步骤');
+                return;
+            }
+            state.currentStep = step;
+            updateStepUI();
+            showPanel(step);
+        }
+
+        function canProceedTo(step) {
+            if (step === 2) return state.selectedTopic !== null;
+            if (step === 3) return state.selectedTitle !== null;
+            if (step === 4) return state.generatedCopy !== '';
+            if (step === 5) return state.diagnosis !== null;
+            return true;
+        }
+
+        function updateStepUI() {
+            document.querySelectorAll('.step-item').forEach((el, idx) => {
+                const stepNum = idx + 1;
+                el.classList.remove('active', 'completed');
+                if (stepNum === state.currentStep) {
+                    el.classList.add('active');
+                } else if (stepNum < state.currentStep) {
+                    el.classList.add('completed');
+                }
+            });
+        }
+
+        function showPanel(step) {
+            document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('step' + step).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextStep() {
+            if (state.currentStep < 5) {
+                goToStep(state.currentStep + 1);
+            }
+        }
+
+        // ==================== Step 1: 选题引擎 ====================
+        const topicTemplates = {
+            '职场': [
+                { title: '被领导当众批评后，我悟了职场最残酷的真相', angle: '个人经历切入，从具体场景引出共鸣', platform: '小红书', suggest: '配聊天记录截图增加真实感' },
+                { title: '那个每天加班到最晚的同事，第一个被裁了', angle: '身边真实故事，打破「努力就有回报」的迷思', platform: '公众号', suggest: '用具体时间点增强真实感' },
+                { title: '面试时我说了一句实话，HR当场变了脸色', angle: '悬念钩子，从个人遭遇引发好奇', platform: '抖音', suggest: '前3秒直接说结果，制造反差' },
+                { title: '从月薪5千到3万，我不是变厉害了，只是停止了一件事', angle: '个人转折叙事，情感与实用并重', platform: '小红书', suggest: '用工资条对比图增加冲击力' },
+                { title: '工作第47天，我终于敢在会议上说「我不认同」', angle: '成长叙事，提供情绪价值', platform: '知乎', suggest: '按时间线叙事，增强代入感' }
+            ],
+            '母婴': [
+                { title: ' pediatrician 不会说的：孩子夜醒频繁，根源可能在爸爸身上', angle: '权威信息差+家庭关系，直击痛点', platform: '小红书', suggest: '用家庭场景实拍增加代入感' },
+                { title: '我花了2万买育儿课，最后发现最管用的是这招', angle: '个人踩坑经历，高价值感', platform: '公众号', suggest: '配课程订单截图增加可信度' },
+                { title: '那天孩子在超市大哭，我做了一件「不正确」的事', angle: '具体场景+反常识，引发讨论', platform: '抖音', suggest: '还原现场，像跟闺蜜吐槽' },
+                { title: '婆婆说「我们以前都这样带」，我终于知道怎么回了', angle: '家庭冲突+解决方案，共鸣强', platform: '小红书', suggest: '用对话体呈现，增强戏剧感' },
+                { title: ' Montessori 老师私下告诉我：不是所有孩子都需要早教', angle: '行业内部视角，打破盲从', platform: '知乎', suggest: '引用具体对话，增强真实感' }
+            ],
+            '数码': [
+                { title: '用了3年iPhone，这个功能我今天才发现', angle: '个人疏忽+发现，制造信息差', platform: '抖音', suggest: '录屏演示，直观展示' },
+                { title: '花8000买的耳机，和200块的差距到底在哪', angle: '个人消费经历+对比测评', platform: '小红书', suggest: '盲测对比，增加悬念' },
+                { title: 'MacBook 用了2年，这5个设置我后悔没早点开', angle: '个人后悔+干货，情感驱动', platform: '公众号', suggest: '步骤截图+红圈标注' },
+                { title: '从安卓换回iPhone一周后，我不得不承认这件事', angle: '真实体验+情感转折', platform: '小红书', suggest: '日记体，配生活场景图' },
+                { title: '手机卡顿到想摔，直到我发现这个隐藏开关', angle: '情绪钩子+解决方案', platform: '抖音', suggest: '情绪递进，先崩溃后解决' }
+            ]
+        };
+
+        function generateTopics() {
+            const keyword = document.getElementById('topicKeyword').value.trim();
+            const hotspot = document.getElementById('topicHotspot').value.trim();
+            if (!keyword) { alert('请输入领域关键词'); return; }
+
+            state.keyword = keyword;
+            state.hotspot = hotspot;
+
+            const btnText = document.getElementById('topicBtnText');
+            btnText.innerHTML = '<span class="loading">生成中...</span>';
+
+            setTimeout(() => {
+                const topics = buildTopics(keyword, hotspot);
+                renderTopics(topics);
+                btnText.textContent = '✨ 重新生成';
+            }, 800);
+        }
+
+        function buildTopics(keyword, hotspot) {
+            let base = [];
+            for (const key in topicTemplates) {
+                if (keyword.includes(key)) {
+                    base = [...topicTemplates[key]];
+                    break;
+                }
+            }
+            if (base.length === 0) {
+                base = [...topicTemplates['职场']];
+            }
+            
+            // 无热点时直接返回有活人感的选题
+            if (!hotspot) return base;
+            
+            // 有热点时，围绕「热点+领域」深度重写，让热点真正融入标题和角度
+            const hotspotTitles = [
+                `${hotspot}之后，我做${keyword}的思路全变了`,
+                `看完${hotspot}，突然对${keyword}有了完全不同的认识`,
+                `${hotspot}暴露了${keyword}人最真实的状态`,
+                `从${hotspot}到${keyword}：一个普通人的72小时`,
+                `${hotspot}让我明白，${keyword}比想象中更难`
+            ];
+            const hotspotAngles = [
+                `借「${hotspot}」的契机，从个人真实经历出发，谈${keyword}路上的具体感悟`,
+                `用「${hotspot}」作为故事起点，还原一个在${keyword}里挣扎的普通人`,
+                `「${hotspot}」引发的思考：${keyword}从业者最该警惕的信号`,
+                `把「${hotspot}」写进${keyword}的故事里，有血有肉有共鸣`,
+                `「${hotspot}」背后，藏着每个做${keyword}的人都不愿承认的真相`
+            ];
+            
+            return base.map((t, i) => ({
+                ...t,
+                title: hotspotTitles[i % hotspotTitles.length],
+                angle: hotspotAngles[i % hotspotAngles.length],
+                suggest: `结合「${hotspot}」热点讲${keyword}的真实故事，${t.suggest}`
+            }));
+        }
+
+        function renderTopics(topics) {
+            const container = document.getElementById('topicResults');
+            container.innerHTML = '<h4 style="margin:20px 0 12px;font-size:16px;">请选择一个选题：</h4>' +
+                '<div class="topic-grid">' +
+                topics.map((t, i) => `
+                    <div class="topic-card" onclick="selectTopic(${i}, this)">
+                        <div class="topic-title">${t.title}</div>
+                        <div class="topic-desc">${t.angle}</div>
+                        <div class="topic-tags">
+                            <span class="tag tag-platform">${t.platform}</span>
+                            <span class="tag tag-suggest">${t.suggest}</span>
+                        </div>
+                    </div>
+                `).join('') +
+                '</div>';
+        }
+
+        function selectTopic(index, el) {
+            document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            const cards = document.querySelectorAll('.topic-card');
+            state.selectedTopic = {
+                title: cards[index].querySelector('.topic-title').textContent,
+                angle: cards[index].querySelector('.topic-desc').textContent,
+                platform: cards[index].querySelector('.tag-platform').textContent
+            };
+            setTimeout(nextStep, 400);
+        }
+
+        // ==================== Step 2: 标题工厂 ====================
+        document.querySelectorAll('#titleStyleGroup .radio-item').forEach(el => {
+            el.addEventListener('click', () => {
+                document.querySelectorAll('#titleStyleGroup .radio-item').forEach(r => r.classList.remove('selected'));
+                el.classList.add('selected');
+                state.selectedStyle = el.dataset.value;
+            });
+        });
+
+        const titleSkills = {
+            '干货型': ['数字法', '清单法', '对比法'],
+            '情绪型': ['痛点法', '共鸣法', '愤怒法'],
+            '悬念型': ['反常识法', '信息差法', '提问法'],
+            '故事型': ['经历法', '对话法', '转折法']
+        };
+
+        function generateTitles() {
+            if (!state.selectedTopic) { alert('请先选择选题'); return; }
+
+            const btnText = document.getElementById('titleBtnText');
+            btnText.innerHTML = '<span class="loading">生成中...</span>';
+
+            setTimeout(() => {
+                const titles = buildTitles();
+                renderTitles(titles);
+                btnText.textContent = '✨ 重新生成';
+                document.getElementById('selectedTopicText').textContent = state.selectedTopic.title;
+            }, 600);
+        }
+
+        // 标题公式库
+        const titleFormulas = [
+            { name: '数字+痛点', template: (k, h) => `${h ? '结合' + h + '：' : ''}做${k}必看的3个真相，第2个很多人踩坑` },
+            { name: '反常识+提问', template: (k, h) => `为什么越懂${k}的人，反而越赚不到钱？` },
+            { name: '人设+故事', template: (k, h) => `从${k}小白到月入3万，我只做对了这一件事` },
+            { name: '情绪+共鸣', template: (k, h) => `别再自欺欺人了，你根本不懂${k}` },
+            { name: '悬念+揭秘', template: (k, h) => `90%的人不知道，${k}这个隐藏技巧` },
+            { name: '对比+信息差', template: (k, h) => `${k}高手和新手的差距，不在努力而在这三个字` },
+            { name: '痛点+方案', template: (k, h) => `${k}总是没流量？你可能忽略了最关键的这一步` },
+            { name: '热点+重构', template: (k, h) => h ? `${h}背后，藏着${k}人最该警惕的信号` : `${k}圈最近都在传的，到底是什么？` }
+        ];
+
+        function buildTitles() {
+            const k = state.keyword;
+            const h = state.hotspot;
+            const style = state.selectedStyle;
+            
+            const styleMap = {
+                '干货型': [0, 4, 6],
+                '情绪型': [3, 1, 5],
+                '悬念型': [4, 1, 7],
+                '故事型': [2, 5, 7]
+            };
+            
+            const indices = styleMap[style] || [0, 1, 2];
+            const titles = indices.map((idx) => {
+                const formula = titleFormulas[idx];
+                let text = formula.template(k, h);
+                
+                if (style === '情绪型') {
+                    text = text.replace(/必看/g, '必看！').replace(/？/g, '？！').replace(/。/g, '！');
+                } else if (style === '干货型') {
+                    text = '【实操干货】' + text;
+                }
+                
+                return { text: text, skill: formula.name };
+            });
+            
+            // 补充2个变体
+            titles.push({
+                text: `${k}博主不会告诉你的：${h ? h + '其实' : ''}最简单的涨粉方法`,
+                skill: '揭秘法'
+            });
+            titles.push({
+                text: h ? `${h}之后，我靠${k}多赚了5位数` : `普通人做${k}，如何做到月入过万？`,
+                skill: '结果法'
+            });
+            
+            return titles;
+        }
+
+        function renderTitles(titles) {
+            const container = document.getElementById('titleResults');
+            container.innerHTML = '<h4 style="margin:20px 0 12px;font-size:16px;">请选择一个标题：</h4>' +
+                '<div class="title-list">' +
+                titles.map((t, i) => `
+                    <div class="title-item" onclick="selectTitle(${i}, this)">
+                        <span class="title-text">${t.text}</span>
+                        <span class="title-skill">${t.skill}</span>
+                    </div>
+                `).join('') +
+                '</div>' +
+                '<div style="margin-top:16px;">' +
+                    '<label class="form-label">不满意？输入修改方向：</label>' +
+                    '<div style="display:flex;gap:8px;">' +
+                        '<input type="text" class="form-input" id="titleFeedback" placeholder="比如：想要更犀利、更具体、更短...">' +
+                        '<button class="btn btn-outline" onclick="regenerateTitle()">修改生成</button>' +
+                    '</div>' +
+                '</div>';
+        }
+
+        function selectTitle(index, el) {
+            document.querySelectorAll('.title-item').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            state.selectedTitle = el.querySelector('.title-text').textContent;
+            setTimeout(nextStep, 400);
+        }
+
+        function regenerateTitle() {
+            const feedback = document.getElementById('titleFeedback').value.trim();
+            if (!feedback) return;
+            
+            const container = document.getElementById('titleResults');
+            container.innerHTML = '<div style="text-align:center;padding:20px;"><span class="loading">重新生成中...</span></div>';
+            
+            setTimeout(() => {
+                const k = state.keyword;
+                const h = state.hotspot;
+                let newTitles = [];
+                
+                if (feedback.includes('犀利') || feedback.includes('狠') || feedback.includes('猛')) {
+                    newTitles = [
+                        { text: `别傻了，${k}这条路上，90%的人都在瞎忙`, skill: '犀利法' },
+                        { text: `${h ? h + '暴露的真相：' : ''}不懂${k}的人，注定被收割`, skill: '犀利法' },
+                        { text: `做${k}没结果的，都是因为这3个致命误区`, skill: '犀利法' },
+                        { text: `${k}行业最大的谎言，今天我要拆穿它`, skill: '犀利法' },
+                        { text: `醒醒吧，你的${k}方法早就过时了`, skill: '犀利法' }
+                    ];
+                } else if (feedback.includes('具体') || feedback.includes('细节') || feedback.includes('实操')) {
+                    newTitles = [
+                        { text: `我花了3000元买来的${k}经验，全在这800字里`, skill: '具体法' },
+                        { text: `${k}第7天，我终于摸透了这套SOP流程`, skill: '具体法' },
+                        { text: `从0到1做${k}，我只用了这3个工具+2个模板`, skill: '具体法' },
+                        { text: `${h ? '结合' + h + '：' : ''}我亲测有效的${k}7天起号方案`, skill: '具体法' },
+                        { text: `${k}不会写？直接套这个万能公式，5分钟出稿`, skill: '具体法' }
+                    ];
+                } else if (feedback.includes('短') || feedback.includes('精简')) {
+                    newTitles = [
+                        { text: `${k}，就这3点`, skill: '极简法' },
+                        { text: `不懂${k}，先看这篇`, skill: '极简法' },
+                        { text: `${h ? h + '启示：' : ''}${k}的底层逻辑`, skill: '极简法' },
+                        { text: `${k}真相，一句话说清`, skill: '极简法' },
+                        { text: `做${k}，别复杂`, skill: '极简法' }
+                    ];
+                } else {
+                    newTitles = [
+                        { text: `坦白说，${k}这件事，大多数人理解错了`, skill: '反认知法' },
+                        { text: `${h ? h + '让我明白：' : ''}真正会做${k}的人，从不拼命`, skill: '反认知法' },
+                        { text: `${k}做到最后，比的根本不是努力`, skill: '反认知法' },
+                        { text: `我观察了100个${k}账号，发现了这个规律`, skill: '数据法' },
+                        { text: `${h ? h + '之后，' : ''}我决定重新做${k}`, skill: '故事法' }
+                    ];
+                }
+                
+                renderTitles(newTitles);
+            }, 600);
+        }
+
+        // ==================== Step 3: 文案工坊 ====================
+        function generateCopy() {
+            if (!state.selectedTitle) { alert('请先选择标题'); return; }
+
+            state.platform = document.getElementById('copyPlatform').value;
+            state.length = document.getElementById('copyLength').value;
+
+            const btnText = document.getElementById('copyBtnText');
+            btnText.innerHTML = '<span class="loading">生成中...</span>';
+
+            setTimeout(() => {
+                const copy = buildCopy();
+                state.generatedCopy = copy;
+                renderCopy(copy);
+                btnText.textContent = '✨ 重新生成';
+                document.getElementById('selectedTitleText').textContent = state.selectedTitle;
+            }, 1000);
+        }
+
+        function buildCopy() {
+            const k = state.keyword;
+            const h = state.hotspot;
+            const p = state.platform;
+            
+            // 小红书平台：使用头部博主真诚人设，短段落手机阅读
+            if (p === '小红书') {
+                return buildXiaohongshuCopy(k, h);
+            }
+            
+            // 其他平台通用逻辑
+            const hooks = [
+                h ? `看完${h}的所有讨论，我突然对${k}有了完全不同的认识。` : `我发现一个反常识的事：${k}做得好的人，往往不是最努力的那个。`,
+                h ? `${h}发生的时候，我正在做${k}，那一刻我突然悟了。` : `说实话，做${k}的第47天，我才刚摸到门槛。`,
+                h ? `如果你也在关注${h}，那关于${k}这件事，你必须听听我的亲身经历。` : `如果你也在做${k}，先别急着划走，这句话可能值你一个月的学费。`,
+                h ? `${h}之后，后台有个粉丝问我：「做${k}还有出路吗？」我想了一晚上，写下了这篇。` : `昨天后台有个粉丝留言，问了我一个关于${k}的问题，我想了整整一晚上。`
+            ];
+            const hook = hooks[Math.floor(Math.random() * hooks.length)];
+            
+            const pains = [
+                h ? `不是因为你不够聪明，而是${h}之后，很多人做${k}的方式彻底变了。你还在用老方法，别人已经换了赛道。我去年就是这样，日更了60天，粉丝涨了不到200，直到我意识到${h}暴露了什么。`
+                  : `不是因为你不够聪明，而是因为你一直在用「学生思维」做${k}——以为努力就有回报，以为模仿就能成功。事实是，${k}这个赛道，方向错了，越努力越偏离。我去年就是这样，日更了60天，粉丝涨了不到200。`,
+                h ? `大多数人做${k}，第一步就错了。${h}发生后，他们不是去看用户真正需要什么变化，而是去模仿那些蹭热点的内容。结果呢？永远慢半拍，永远吃剩饭。我观察了100个${k}账号，80%都卡在这个死循环里。`
+                  : `大多数人做${k}，第一步就错了。他们不是去找用户真正需要什么，而是去模仿那些已经火的内容。结果呢？永远慢半拍，永远吃剩饭。我观察了100个${k}账号，80%都卡在这个死循环里。`
+            ];
+            const pain = pains[Math.floor(Math.random() * pains.length)];
+            
+            const solutions = [
+                h ? `说3个${h}之后我悟出来的方法，都是我踩坑踩出来的：
+
+1. 把「${h}」当成你的选题显微镜——大家都说好的时候，你去看评论区里那些「但是」「不过」的声音。真正的信息差，藏在反对意见里。
+
+2. 内容要「具体」到犯规——不要说「${h}带来了很多变化」，要说「${h}发生后第3天，我调整了这个动作，阅读量从200飙到8000」。数字越细，信任越强。
+
+3. 建立你的「记忆点」——用户每天刷几百条${h}相关内容，凭什么记住你？找到一个只属于你的人设标签，反复强化。比如我，就是「那个用数据做${k}的人」。`
+                  : `说3个真正有用的方法，都是我踩坑踩出来的：
+
+1. 先找「反共识」角度——大家都说好的，你先质疑；大家都不说的，你深挖。这就是信息差，也是你唯一能突围的机会。
+
+2. 内容要「具体」到犯规——不要说「坚持就能成功」，要说「我每天6点起床，用这个方法写了30篇，第18篇爆了，带来了3000个精准粉丝」。数字越细，信任越强。
+
+3. 建立你的「记忆点」——用户每天刷几百条内容，凭什么记住你？找到一个只属于你的人设标签，反复强化。比如我，就是「那个用数据做${k}的人」。`,
+                h ? `分享一个${h}之后我自己在用的${k}SOP，直接复制就能用：
+
+第一步：每天花15分钟刷${h}相关话题的评论区，但不是看热闹，而是记录用户真实的困惑和抱怨。这些就是你的选题库。
+
+第二步：用「热点+反常识」公式写标题。比如不要写《${h}对${k}的影响》，要写《${h}之后，做${k}的人最该停止的3个动作》。
+
+第三步：发布时带一个「钩子结尾」，让用户忍不住评论。比如「${h}之后，你在${k}上最大的变化是什么？我赌你中过第2个」。`
+                  : `分享一个我自己在用的${k}SOP，直接复制就能用：
+
+第一步：每天花15分钟刷对标账号，但不是看内容，而是看评论区。用户抱怨什么，就是你的选题库。
+
+第二步：用「痛点+反常识」公式写标题。比如不要写《${k}的3个技巧》，要写《做${k}3个月零收入，直到我停止了这个动作》。
+
+第三步：发布时带一个「钩子结尾」，让用户忍不住评论。比如「你在${k}上踩过最大的坑是什么？我赌你中过第2个」。`
+            ];
+            const solution = solutions[Math.floor(Math.random() * solutions.length)];
+            
+            const cases = [
+                h ? `${h}之后，我用这套方法帮朋友改了篇${k}内容。原标题是《${h}对${k}的影响》，我改成了《${h}之后，做${k}的第7天，我终于 admit 自己一直在瞎忙》。结果怎么样？3天阅读量从200飙到2.3万，评论区炸了，有人说「终于有人敢说真话了」。不是因为他突然变厉害了，而是他学会了借${h}说${k}的人话。`
+                  : `上个月我用这套方法帮朋友改了篇${k}内容。原标题是《${k}入门指南》，我改成了《${k}新手最常犯的7个错误，第4个我花了2万才学会》。结果怎么样？3天阅读量从200飙到2.3万，私信爆了整整一周。不是因为他突然变厉害了，而是他学会了说「人话」。`,
+                h ? `我自己就是这套方法的受益者。${h}发生前，我的${k}账号还在生死线上挣扎，粉丝不到500。${h}之后，我做了一件事：不再追热点本身，而是追热点背后的用户情绪。3个月后，单篇内容平均阅读量翻了8倍，接到了第一个商业合作。`
+                  : `我自己就是这套方法的受益者。去年这个时候，我的${k}账号还在生死线上挣扎，粉丝不到500。后来我做了一件事：把每一条内容的「我认为」改成「数据显示」。3个月后，单篇内容平均阅读量翻了8倍，接到了第一个商业合作。`
+            ];
+            const case_text = cases[Math.floor(Math.random() * cases.length)];
+            
+            const ctas = [
+                h ? `${h}之后，你在做${k}时最大的变化是什么？评论区聊聊，我选3个真实故事，下期结合数据帮你拆解。`
+                  : `你在做${k}时，最大的卡点是什么？评论区聊聊，我选3个真实问题，下期用具体数据帮你拆解。`,
+                h ? `这篇内容我结合${h}和${k}写了3个小时，如果你觉得有用，点个赞让我知道。点赞过500，我放出那份${h}之后${k}SOP的完整思维导图。`
+                  : `这篇内容我写了3个小时，如果你觉得有用，点个赞让我知道。点赞过500，我放出那份${k}SOP的完整思维导图。`,
+                h ? `关于${h}和${k}，你还有什么想知道的？评论区告诉我，点赞最高的3个问题，我单独开一篇深度解析。`
+                  : `关于${k}，你还有什么想知道的？评论区告诉我，点赞最高的3个问题，我单独开一篇深度解析。`
+            ];
+            const cta = ctas[Math.floor(Math.random() * ctas.length)];
+            
+            return [
+                { label: '钩子', text: hook },
+                { label: '痛点共鸣', text: pain },
+                { label: '解决方案', text: solution },
+                { label: '真实案例', text: case_text },
+                { label: '行动号召', text: cta }
+            ];
+        }
+
+        function buildXiaohongshuCopy(k, h) {
+            const templates = [
+                {
+                    hook: `昨天早上9:17，我在地铁上刷到一个前同事的笔记。\n她做${k}月入3万，配图是精致的桌面和咖啡。\n我盯着那张图看了整整3站路。`,
+                    pain: `说实话，我做${k}2年了。\n粉丝从0到12万，不是靠"努力就有回报"。\n是靠我敢说真话。`,
+                    core: `3个我踩过的坑，今天全倒出来：\n\n1. 别信"提升认知"这种鬼话\n我花了6800买的认知课，\n学完唯一记得的是"要有认知"。\n钱没了，认知也没提升。\n\n2. 成果和你花的时间没关系\n我连续熬了3个月，数据还是200阅读。\n后来我把标题从《${k}入门指南》\n改成《做${k}3个月零收入，直到我停止了这个动作》。\n阅读量直接飙到2.3万。\n\n3. 用户要的不是专业，是真实\n同样讲${k}，\n我说"根据数据显示"，没人看。\n我说"我试了7次，第4次才成功"，评论区炸了。`,
+                    summary: `人话总结：\n${k}不是考试，不会因为你老实就给你高分。\n会哭的孩子有奶吃，会说的博主有流量。`,
+                    cta: `你最近有没有那种"明明很努力，但就是没结果"的时刻？\n评论区说出来，我帮你分析。`
+                },
+                {
+                    hook: `上周三下午，我收到一条私信。\n"做${k}半年了，粉丝不到200，还要坚持吗？"\n我盯着这句话看了10分钟，不知道怎么回。`,
+                    pain: `因为这句话，就是2年前的我。\n那时候我每天花4小时做内容，\n发出去，阅读量两位数。`,
+                    core: `后来我做了一件事，改变了 everything：\n我停止了"正确"。\n\n以前我的标题是：\n《${k}的3个技巧》\n《如何快速提升${k}能力》\n\n现在我的标题是：\n《做${k}3个月，我终于承认自己是个废物》\n《花2万学${k}，精华就这800字》\n\n阅读量翻了10倍。\n\n区别在哪？\n\n以前我说"坚持就能成功"。\n现在我说"我试了30次，失败了27次，第28次才摸到门道"。\n\n以前我说"要有认知"。\n现在我说"我花了6800买课，学完只记得老师让我要有认知"。`,
+                    summary: `人话总结：\n用户不需要你完美，需要你真实。\n完美的内容没人信，真实的故事有人听。`,
+                    cta: `你做${k}时，最崩溃的是哪一刻？\n评论区说出来，点赞最高的我送你一份避坑清单。`
+                }
+            ];
+            
+            if (h) {
+                templates.push({
+                    hook: `${h}那天，我正在做${k}。\n手机弹出推送的时候，\n我正在改第18版内容。`,
+                    pain: `我突然停下来，问自己：\n如果${h}改变了所有人的注意力，\n那我做${k}的内容，还值得看吗？`,
+                    core: `答案是：值得。\n但前提是，你得换一种做法。\n\n${h}之后，我观察到3个变化：\n\n1. 用户不再相信"专家说"\n他们相信"我亲身试过"。\n所以我每条内容都带具体数字：\n"试了7次""花了6800""熬了3个月"。\n\n2. 标题要带刺，不能带套\n不要写《${h}对${k}的影响》\n要写《${h}之后，做${k}的人最该停止的3个动作》\n\n3. 结尾要留钩子\n不要"关注我，下期见"\n要问"你中过第几个？"\n让用户忍不住评论。`,
+                    summary: `人话总结：\n${h}不是终点，是分水岭。\n跟风的人被淘汰，说真话的人被留下。`,
+                    cta: `${h}之后，你做${k}最大的变化是什么？\n评论区聊聊，我选3个真实故事下期拆解。`
+                });
+            }
+            
+            const t = templates[Math.floor(Math.random() * templates.length)];
+            
+            return [
+                { label: '钩子', text: t.hook },
+                { label: '痛点共鸣', text: t.pain },
+                { label: '核心内容', text: t.core },
+                { label: '人话总结', text: t.summary },
+                { label: '行动号召', text: t.cta }
+            ];
+        }
+
+        function renderCopy(segments) {
+            const container = document.getElementById('copyResults');
+            container.innerHTML = '<h4 style="margin:20px 0 12px;font-size:16px;">生成文案（可编辑）：</h4>' +
+                '<div class="copy-container">' +
+                segments.map(s => `
+                    <div class="copy-segment">
+                        <div class="copy-label">${s.label}</div>
+                        <div class="copy-text" contenteditable="true">${s.text.replace(/\n/g, '<br>')}</div>
+                    </div>
+                `).join('') +
+                '</div>' +
+                '<div class="tone-buttons">' +
+                    '<span style="font-size:14px;color:var(--text-secondary);margin-right:8px;">调节语气：</span>' +
+                    '<button class="btn btn-outline" onclick="changeTone(\'sharp\')">⚡ 更犀利</button>' +
+                    '<button class="btn btn-outline" onclick="changeTone(\'gentle\')">🌸 更温和</button>' +
+                    '<button class="btn btn-outline" onclick="changeTone(\'casual\')">😎 更口语</button>' +
+                '</div>' +
+                '<div style="text-align:center;margin-top:24px;">' +
+                    '<button class="btn btn-primary" onclick="nextStep()">下一步：AI 评估 →</button>' +
+                '</div>';
+        }
+
+        function changeTone(tone) {
+            const k = state.keyword;
+            
+            const toneMap = {
+                'sharp': {
+                    hook: `醒醒吧，还在用老方法做${k}的人，注定被淘汰。`,
+                    pain: `不是你不够努力，是你的努力用错了地方。我见过太多${k}从业者，每天忙到凌晨，粉丝却不到1000。不是因为他们笨，是因为他们不知道这个赛道的真相。`,
+                    solution: `直接说3个${k}的残酷真相：
+
+1. 用户根本不关心你有多专业，他们只关心你能解决什么问题。所以别再说「我研究了5年${k}」，要说「我用这个方法帮100个人解决了${k}难题」。
+
+2. 内容越「反直觉」，传播力越强。大家都说好的，你说有问题；大家都不说的，你深挖到底。这才是${k}领域唯一的信息差。
+
+3. 别追求完美，追求「真实」。你的内容不需要 polished 到像教科书，用户要的是「这个人跟我一样，但他找到了方法」。`,
+                    case: `上个月有个做${k}的朋友找我，说他日更了90天，粉丝不到500。我看了他的内容，问题只有一个：太「正确」了，正确到无聊。我帮他改了3篇标题，用「反常识+数据」的公式。结果？第2篇直接爆了，一周涨粉3000。`,
+                    cta: `别光收藏了。现在就打开你的${k}账号，找出最近3篇数据最差的内容，用上面的方法改一遍。改完发出来，48小时后告诉我结果。`
+                },
+                'gentle': {
+                    hook: `如果你正在做${k}，并且偶尔会怀疑自己，这篇文章是写给你的。`,
+                    pain: `我知道做${k}不容易。你可能已经尝试了很多方法，发了几十条内容，但反馈总是不如预期。这种感觉我很熟悉，因为我也经历过。`,
+                    solution: `分享几个让我慢慢好起来的小方法：
+
+第一个方法是「放慢脚步」。不要每天逼自己出内容，花更多时间去观察你的用户真正在问什么。
+
+第二个方法是「找到自己的声音」。你不需要成为行业里最专业的那个，你只需要成为最真诚、最愿意分享的那个。
+
+第三个方法是「相信复利」。${k}这个赛道，前期确实很难，但一旦找到了自己的节奏，后面的增长会超出你的想象。`,
+                    case: `我记得很清楚，去年有段时间，我每写一篇${k}内容都要纠结很久，生怕说错话。后来一位前辈告诉我：「你不需要完美，你只需要真实。」从那以后，我开始分享自己的真实经历，包括失败。没想到，这些内容反而最受欢迎。`,
+                    cta: `做${k}的路上，你并不孤单。如果这篇文章让你感到一点点温暖，可以在评论区留下你的故事。我会认真阅读每一条。`
+                },
+                'casual': {
+                    hook: `家人们，咱就是说，做${k}这件事，我真的悟了。`,
+                    pain: `真的笑死，我之前做${k}的时候，那叫一个惨。每天抠破脑袋想内容，结果发出去，播放量还不如我家猫打翻杯子的视频。`,
+                    solution: `但后来我发现，做${k}其实就三招，巨简单：
+
+第一招，别端着。你不是在给导师写论文，你是在跟姐妹聊天。怎么跟闺蜜吐槽的，就怎么写内容。
+
+第二招，上数据。别说「很多人都有这个问题」，要说「我调研了200个人，73%都栽在这个坑里」。数字一上，可信度直接拉满。
+
+第三招，造反差。开头先骂，中间再救，结尾再留个钩子。用户就吃这一套，亲测有效。`,
+                    case: `我之前帮一个朋友改${k}内容，他原来写的是《${k}学习心得》，我改成了《做${k}3个月，我终于承认自己是个废物》。你们猜怎么着？这篇直接成了他账号的爆款，评论区炸出一堆人说「终于有人敢说真话了」。`,
+                    cta: `你们做${k}的时候，最崩溃的是哪一刻？评论区说出来让我平衡一下。点赞最高的，我送他一份我自己整理的${k}避坑清单。`
+                }
+            };
+            
+            const t = toneMap[tone];
+            if (t) {
+                renderCopy([
+                    { label: '钩子', text: t.hook },
+                    { label: '痛点共鸣', text: t.pain },
+                    { label: '解决方案', text: t.solution },
+                    { label: '真实案例', text: t.case },
+                    { label: '行动号召', text: t.cta }
+                ]);
+            }
+        }
+
+        // ==================== Step 4: AI评委 ====================
+        function runDiagnosis() {
+            if (!state.generatedCopy) {
+                document.getElementById('diagnosisResults').innerHTML = '<p style="color:var(--text-secondary);text-align:center;padding:40px;">请先完成文案生成</p>';
+                return;
+            }
+
+            const titleChecks = [
+                { name: '数字感', pass: state.selectedTitle.match(/\d/), suggest: '试试用「3个方法」代替「一些方法」' },
+                { name: '情绪力', pass: /[！？]/.test(state.selectedTitle), suggest: '加入痛点词，比如「避坑」「真相」' },
+                { name: '悬念感', pass: /为什么|真相|秘密/.test(state.selectedTitle), suggest: '前半句给认知，后半句留悬念' },
+                { name: '长度', pass: state.selectedTitle.length >= 10 && state.selectedTitle.length <= 25, suggest: state.selectedTitle.length > 25 ? '太长了，砍掉修饰词' : '适当增加信息量' },
+                { name: '对象感', pass: /你|职场|新手|宝妈/.test(state.selectedTitle), suggest: '加上目标用户，比如「职场新人」' }
+            ];
+
+            const copyText = state.generatedCopy.map(s => s.text).join('');
+            const copyChecks = [
+                { name: '钩子强度', pass: copyText.length > 20, suggest: '开头太温吞，试试从具体场景切入' },
+                { name: '结构清晰度', pass: state.generatedCopy.length >= 4, suggest: '建议按「痛点→方案→号召」重组' },
+                { name: '具体度', pass: /\d/.test(copyText), suggest: '这段在讲大道理，加个具体数字' },
+                { name: '口语度', pass: /咱|你|我/.test(copyText), suggest: '改成你平时跟朋友说话的语气' },
+                { name: '行动号召', pass: /评论|关注|点赞/.test(copyText), suggest: '结尾加一句「评论区告诉我」' },
+                { name: '段落节奏', pass: true, suggest: '这段太长，拆成两段，中间加 emoji' }
+            ];
+
+            state.diagnosis = { titleChecks, copyChecks };
+            renderDiagnosis();
+        }
+
+        function renderDiagnosis() {
+            const d = state.diagnosis;
+            const renderChecks = (checks) => checks.map(c => {
+                const icon = c.pass ? '✓' : '!';
+                const cls = c.pass ? 'pass' : 'warn';
+                return `
+                    <div class="check-item">
+                        <div class="check-icon ${cls}">${icon}</div>
+                        <div class="check-content">
+                            <div class="check-title">${c.name}</div>
+                            ${!c.pass ? `<div class="check-suggest">💡 建议：${c.suggest}</div>` : '<div class="check-suggest" style="color:var(--success);">表现不错</div>'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const score = (checks) => Math.round(checks.filter(c => c.pass).length / checks.length * 100);
+            const copyPlainText = state.generatedCopy.map(s => s.text).join('\n\n');
+
+            document.getElementById('diagnosisResults').innerHTML = `
+                <div class="result-summary">
+                    <h3>📊 诊断总览</h3>
+                    <div class="result-meta">
+                        <span>标题得分：${score(d.titleChecks)}%</span>
+                        <span>文案得分：${score(d.copyChecks)}%</span>
+                    </div>
+                </div>
+
+                <div class="diagnosis-section">
+                    <div class="diagnosis-header">
+                        <span>📝</span> 标题诊断
+                        <div class="diagnosis-score">
+                            ${d.titleChecks.map(c => `<div class="score-dot ${c.pass?'pass':'warn'}">${c.pass?'✓':'!'}</div>`).join('')}
+                        </div>
+                    </div>
+                    ${renderChecks(d.titleChecks)}
+                </div>
+
+                <div class="diagnosis-section">
+                    <div class="diagnosis-header">
+                        <span>📄</span> 文案诊断
+                        <div class="diagnosis-score">
+                            ${d.copyChecks.map(c => `<div class="score-dot ${c.pass?'pass':'warn'}">${c.pass?'✓':'!'}</div>`).join('')}
+                        </div>
+                    </div>
+                    ${renderChecks(d.copyChecks)}
+                </div>
+
+                <div class="card" style="margin-top:28px;background:linear-gradient(135deg,#fefce8,#fef9c3);border-color:#f4d03f;">
+                    <div class="card-title" style="color:#854d0e;">
+                        <div class="icon" style="background:#f4d03f;color:#854d0e;">✏️</div>
+                        根据诊断建议优化你的内容
+                    </div>
+                    <p class="card-desc" style="color:#a16207;">参考上方诊断建议，在这里直接修改你的标题和文案，优化后再生成封面方案</p>
+
+                    <div class="form-group">
+                        <label class="form-label">优化后的标题</label>
+                        <input type="text" class="form-input" id="editTitleInput" value="${state.selectedTitle.replace(/"/g, '&quot;')}" style="font-weight:600;">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">优化后的文案</label>
+                        <textarea class="form-textarea" id="editCopyInput" style="min-height:180px;">${copyPlainText.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
+                    </div>
+                </div>
+
+                <div style="text-align:center;margin-top:24px;">
+                    <button class="btn btn-primary" onclick="saveEditsAndProceed()">✅ 确认优化并生成封面方案 →</button>
+                </div>
+            `;
+        }
+
+        function saveEditsAndProceed() {
+            const newTitle = document.getElementById('editTitleInput').value.trim();
+            const newCopy = document.getElementById('editCopyInput').value.trim();
+
+            if (!newTitle) { alert('标题不能为空'); return; }
+            if (!newCopy) { alert('文案不能为空'); return; }
+
+            state.editedTitle = newTitle;
+            state.editedCopyText = newCopy;
+            nextStep();
+        }
+
+        // ==================== Step 5: 封面方案 ====================
+        function generateCoverPlan() {
+            if (!state.diagnosis) {
+                document.getElementById('coverResults').innerHTML = '<p style="color:var(--text-secondary);text-align:center;padding:40px;">请先完成 AI 评估</p>';
+                return;
+            }
+
+            const finalTitle = state.editedTitle || state.selectedTitle;
+
+            state.coverPlan = {
+                sellingPoint: finalTitle.slice(0, 12) + '...',
+                mainText: finalTitle.slice(0, 6),
+                colors: [
+                    { name: '深海蓝+亮黄', bg: '#1e3a5f', text: '#f4d03f' },
+                    { name: '墨绿+暖橙', bg: '#1b4332', text: '#f4a261' },
+                    { name: '暗红+白金', bg: '#6b2737', text: '#f8f9fa' }
+                ],
+                layout: '上下结构：上方大字标题，下方小字补充说明',
+                style: '扁平极简风，适合移动端阅读',
+                size: state.platform === '小红书' ? '3:4 竖版' : state.platform === '抖音' ? '9:16 竖版' : '2.35:1 横版'
+            };
+
+            const p = state.coverPlan;
+            document.getElementById('coverResults').innerHTML = `
+                <div class="cover-plan">
+                    <div class="plan-card">
+                        <div class="plan-label">核心卖点</div>
+                        <div class="plan-value">${p.sellingPoint}</div>
+                    </div>
+                    <div class="plan-card">
+                        <div class="plan-label">主文案建议</div>
+                        <div class="plan-value" style="font-size:24px;">${p.mainText}</div>
+                    </div>
+                    <div class="plan-card">
+                        <div class="plan-label">配色方案</div>
+                        <div class="color-set">
+                            ${p.colors.map(c => `
+                                <div style="text-align:center;">
+                                    <div class="color-dot" style="background:${c.bg};"></div>
+                                    <div style="font-size:11px;margin-top:4px;color:var(--text-secondary);">${c.name}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="plan-card">
+                        <div class="plan-label">排版结构</div>
+                        <div class="plan-value" style="font-size:14px;">${p.layout}</div>
+                    </div>
+                    <div class="plan-card">
+                        <div class="plan-label">视觉风格</div>
+                        <div class="plan-value" style="font-size:14px;">${p.style}</div>
+                    </div>
+                    <div class="plan-card">
+                        <div class="plan-label">平台尺寸</div>
+                        <div class="plan-value" style="font-size:14px;">${p.size}（${state.platform}）</div>
+                    </div>
+                </div>
+            `;
+
+            saveToHistory();
+        }
+
+        // ==================== P1 支撑功能 ====================
+        function toggleHistory() {
+            document.getElementById('historyPanel').classList.toggle('open');
+            document.querySelector('.history-overlay').classList.toggle('open');
+            if (document.getElementById('historyPanel').classList.contains('open')) {
+                renderHistory();
+            }
+        }
+
+        function renderHistory() {
+            const body = document.getElementById('historyBody');
+            if (history.length === 0) {
+                body.innerHTML = '<p style="color:var(--text-secondary);text-align:center;padding:40px 0;">暂无创作记录</p>';
+                return;
+            }
+            body.innerHTML = history.slice().reverse().map((h, i) => `
+                <div class="history-item" onclick="loadHistory(${history.length - 1 - i})">
+                    <div class="history-time">${new Date(h.time).toLocaleString()}</div>
+                    <div class="history-topic">${h.topic || '未命名创作'}</div>
+                </div>
+            `).join('');
+        }
+
+        function saveToHistory() {
+            const record = {
+                time: Date.now(),
+                topic: state.selectedTopic?.title,
+                keyword: state.keyword,
+                title: state.selectedTitle,
+                platform: state.platform,
+                copy: state.generatedCopy,
+                diagnosis: state.diagnosis,
+                coverPlan: state.coverPlan
+            };
+            history.push(record);
+            localStorage.setItem('contentFastLane_history', JSON.stringify(history));
+        }
+
+        function loadHistory(index) {
+            const h = history[index];
+            if (!h) return;
+            state.selectedTopic = { title: h.topic, angle: '', platform: h.platform };
+            state.selectedTitle = h.title;
+            state.generatedCopy = h.copy;
+            state.diagnosis = h.diagnosis;
+            state.coverPlan = h.coverPlan;
+            state.currentStep = 5;
+            updateStepUI();
+            showPanel(5);
+            generateCoverPlan();
+            toggleHistory();
+        }
+
+        function exportResult() {
+            if (!state.selectedTitle) { alert('请先完成创作流程'); return; }
+            const finalTitle = state.editedTitle || state.selectedTitle;
+            const finalCopy = state.editedCopyText || (state.generatedCopy ? state.generatedCopy.map(s => s.text).join('\n\n') : '');
+            const content = `# 内容快道 - 创作成果\n\n## 选题\n${state.selectedTopic?.title || ''}\n\n## 标题\n${finalTitle}\n\n## 文案\n${finalCopy}\n\n## 封面方案\n- 主文案：${state.coverPlan?.mainText || ''}\n- 配色：${state.coverPlan?.colors?.map(c => c.name).join(' / ') || ''}\n- 排版：${state.coverPlan?.layout || ''}\n- 尺寸：${state.coverPlan?.size || ''}\n\n---\n导出时间：${new Date().toLocaleString()}`;
+
+            const blob = new Blob([content], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `内容快道_${Date.now()}.md`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function resetAll() {
+            if (!confirm('确定要清空所有内容，重新开始吗？')) return;
+            state = {
+                currentStep: 1, keyword: '', hotspot: '',
+                selectedTopic: null, selectedTitle: null,
+                selectedStyle: '干货型', platform: '小红书', length: '中',
+                generatedCopy: '', diagnosis: null, coverPlan: null,
+                editedTitle: null, editedCopyText: null
+            };
+            document.getElementById('topicKeyword').value = '';
+            document.getElementById('topicHotspot').value = '';
+            document.getElementById('topicResults').innerHTML = '';
+            document.getElementById('titleResults').innerHTML = '';
+            document.getElementById('copyResults').innerHTML = '';
+            document.getElementById('diagnosisResults').innerHTML = '';
+            document.getElementById('coverResults').innerHTML = '';
+            document.getElementById('selectedTopicText').textContent = '-';
+            document.getElementById('selectedTitleText').textContent = '-';
+            document.getElementById('topicBtnText').textContent = '✨ 生成选题';
+            document.getElementById('titleBtnText').textContent = '✨ 生成标题';
+            document.getElementById('copyBtnText').textContent = '✨ 生成文案';
+            updateStepUI();
+            showPanel(1);
+        }
+
+        // ==================== 初始化 & 事件监听 ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            updateStepUI();
+
+            // Step 4 进入时自动运行诊断
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.target.classList && mutation.target.classList.contains('active')) {
+                        if (mutation.target.id === 'step4') runDiagnosis();
+                        if (mutation.target.id === 'step5') generateCoverPlan();
+                    }
+                });
+            });
+            document.querySelectorAll('.step-panel').forEach(panel => {
+                observer.observe(panel, { attributes: true, attributeFilter: ['class'] });
+            });
+        });
+    </script>
+</body>
+</html>
